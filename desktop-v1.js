@@ -3,6 +3,18 @@
 const head=document.querySelector('.screen-home .home-head');
 const home=document.querySelector('.screen-home');
 if(!head||!home)return;
+// The temporary desktop panorama is a remote preview. If it disappears,
+// restore the existing museum photo rather than leaving a broken hero.
+const heroPicture=home.querySelector('.warm-hero picture');
+if(heroPicture){
+ const heroImage=heroPicture.querySelector('img');
+ const desktopSource=heroPicture.querySelector('source[media]');
+ if(heroImage&&desktopSource){
+  heroImage.addEventListener('error',()=>{
+   desktopSource.remove();
+  },{once:true});
+ }
+}
 const groups=[
  ['Исследовать край',[['Все места','nav','explore'],['Природа','topic','nature'],['История','topic','history'],['Камни','topic','stone'],['Культура','topic','culture']]],
  ['Карта',[['Открыть карту','nav','map'],['Где остановиться','link','https://yumis84.github.io/guest-house-map/']]],
