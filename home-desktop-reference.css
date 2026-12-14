@@ -7,11 +7,12 @@
    min-height:0!important;max-width:none!important;margin:0!important;border-radius:0!important;
    box-shadow:none!important;background:#f8f5ee;position:relative;
  }
- .screen-home .home-head{grid-row:1;z-index:5;background:#faf7f1;padding:0 max(34px,calc((100vw - 1280px)/2))!important;min-height:76px}
+ .screen-home .home-head{grid-row:1;background:#faf7f1;padding:0 max(34px,calc((100vw - 1280px)/2))!important;min-height:76px}
  .screen-home .desktop-home-brand{color:#263e30!important;text-shadow:none!important;font-size:22px}
  .screen-home .desktop-brand-mark{background:transparent;border:0;color:#5c765a}
  .screen-home .hero-menu{display:none}
- .screen-home .warm-hero-art{position:absolute!important;top:76px;left:0;width:100%;height:clamp(190px,16vw,280px)!important;object-fit:cover;object-position:center 47%;filter:saturate(.7) contrast(.92)}
+ .screen-home .warm-hero-art{position:absolute!important;top:76px;left:0;width:100%;height:clamp(190px,16vw,280px)!important;object-fit:cover;object-position:center 46%;filter:none;
+  mask-image:linear-gradient(to bottom,#000 38%,#000e 55%,#0006 79%,transparent 100%)}
  .screen-home .warm-hero-overlay{display:none!important}
  .screen-home .home-kicker{display:none}
  .screen-home .home-entry-grid{grid-row:4;margin:0 auto;padding:10px 0 20px!important;gap:16px!important}
@@ -36,7 +37,8 @@
 @media(min-width:1024px){
  .screen-home .warm-hero{isolation:isolate}
  .screen-home .warm-hero-art{z-index:0}
- .screen-home .home-head,.screen-home .home-entry-grid{position:relative;z-index:1}
+ .screen-home .home-entry-grid{position:relative;z-index:1}
+ .screen-home .home-head{position:relative}
  .screen-home .entry-card{min-width:0;grid-template-columns:42px minmax(0,1fr) 18px}
  .screen-home .entry-copy{min-width:0}
  .screen-home .entry-copy strong{font-size:clamp(19px,1.6vw,25px)!important}
@@ -129,10 +131,13 @@
 }
 @media(min-width:1024px){
  .screen-home .desktop-home-nav{display:none!important}
- .screen-home .home-head{overflow:visible;position:relative}
+ .screen-home .home-head{overflow:visible;z-index:5}
+ .screen-home .warm-hero>picture{display:contents}
  .desktop-v1-nav{display:flex;align-items:center;justify-content:flex-end;gap:clamp(5px,1vw,18px);flex:1;min-width:0}
  .desktop-v1-group{position:relative}
  .desktop-v1-trigger{border:0;background:none;color:#304536;padding:14px 4px;font-size:clamp(11px,1vw,14px);cursor:pointer;white-space:nowrap}
+ .desktop-v1-trigger:hover{color:#426344;background:#e6eadf;border-radius:5px}
+ .desktop-v1-trigger:focus-visible{outline:2px solid #426344;outline-offset:2px}
  .desktop-v1-trigger[aria-expanded=true]{color:#66815f;text-decoration:underline;text-underline-offset:7px}
  .desktop-v1-menu{position:absolute;top:100%;right:0;z-index:99;min-width:250px;max-height:70vh;overflow:auto;padding:10px;background:#faf7f0;border:1px solid #d8d0bf;box-shadow:0 12px 28px #263d3030;border-radius:8px}
  .desktop-v1-menu[hidden]{display:none}
