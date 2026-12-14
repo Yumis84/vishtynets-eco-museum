@@ -36,6 +36,15 @@ groups.forEach(([title,items],i)=>{const group=document.createElement('div');gro
  category?.click();
 }if(kind==='nav')home.querySelector(`[data-nav="${value}"]`)?.click();if(kind==='menu')document.querySelector(`.screen-menu [data-menu-section="${value}"]`)?.click()})}el.textContent=label;panel.append(el)});
  trigger.addEventListener('click',()=>{const wasOpen=trigger.getAttribute('aria-expanded')==='true';close(false);if(!wasOpen){trigger.setAttribute('aria-expanded','true');panel.hidden=false}});group.append(trigger,panel);nav.append(group)});
+ // Close a disclosure when keyboard focus moves to another group or leaves the header.
+ nav.addEventListener('focusout', event => {
+   const group = event.target.closest('.desktop-v1-group');
+   if (group && !group.contains(event.relatedTarget)) close(false);
+ });
+ nav.addEventListener('click', event => {
+   if (event.target.closest('a')) close(true);
+ });
+ window.matchMedia('(min-width: 1024px)').addEventListener('change', () => close(false));
  head.append(nav);document.addEventListener('click',e=>{if(!nav.contains(e.target))close(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape')close(true)});
  const copy=home.querySelector('.warm-hero-copy');const heading=document.createElement('div');heading.className='desktop-v1-heading';heading.innerHTML='<h1>Виштынецкий экомузей</h1><p>Авторский цифровой атлас Виштынецкого края</p>';copy.after(heading);
  const places=home.querySelector('.home-places-section');
