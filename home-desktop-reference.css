@@ -3,6 +3,7 @@
  body:has(.screen-home.is-active){background:#f8f5ee}
  .screen-home{max-width:none!important;padding:0!important;color:#273c30}
  .screen-home .warm-hero{
+   --forest-height:clamp(340px,34vw,650px);
    display:grid;
    min-height:0!important;max-width:none!important;margin:0!important;border-radius:0!important;
    box-shadow:none!important;background:#f8f5ee;position:relative;
@@ -11,8 +12,8 @@
  .screen-home .desktop-home-brand{color:#263e30!important;text-shadow:none!important;font-size:22px}
  .screen-home .desktop-brand-mark{background:transparent;border:0;color:#5c765a}
  .screen-home .hero-menu{display:none}
- .screen-home .warm-hero-art{position:absolute!important;top:76px;left:0;width:100%;height:clamp(190px,16vw,280px)!important;object-fit:cover;object-position:center 46%;filter:none;
-  mask-image:linear-gradient(to bottom,#000 38%,#000e 55%,#0006 79%,transparent 100%)}
+ .screen-home .warm-hero-art{position:absolute!important;top:76px;left:0;width:100%;height:var(--forest-height)!important;object-fit:cover;object-position:center 46%;filter:none;
+  mask-image:linear-gradient(to bottom,#000 30%,#000d 48%,#0005 74%,transparent 100%)}
  .screen-home .warm-hero-overlay{display:none!important}
  .screen-home .home-kicker{display:none}
  .screen-home .home-entry-grid{grid-row:4;margin:0 auto;padding:10px 0 20px!important;gap:16px!important}
@@ -143,7 +144,7 @@
  .desktop-v1-menu[hidden]{display:none}
  .desktop-v1-menu button,.desktop-v1-menu a{display:block;width:100%;border:0;background:none;color:#294336;text-decoration:none;text-align:left;padding:10px 12px;font-size:14px;cursor:pointer}
  .desktop-v1-menu button:hover,.desktop-v1-menu a:hover,.desktop-v1-menu :focus-visible{background:#e6eadf;outline:2px solid #8a9a78;outline-offset:-2px}
- .screen-home .warm-hero{overflow:visible!important;grid-template-rows:76px clamp(190px,16vw,280px) auto auto}
+ .screen-home .warm-hero{overflow:visible!important;grid-template-rows:76px var(--forest-height) auto auto}
  .screen-home .warm-hero-copy{display:none!important}
  .desktop-v1-heading{grid-row:3;max-width:1280px;width:100%;margin:auto;padding:20px 28px 10px;color:#293f32}
  .desktop-v1-heading h1{font:normal clamp(40px,4vw,60px)/1.1 Georgia,serif;margin:0}
