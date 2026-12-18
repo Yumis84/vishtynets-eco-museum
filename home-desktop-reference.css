@@ -154,3 +154,60 @@
 
 @media(min-width:1024px){.screen-home .desktop-v1-map{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:30px;border:1px solid #ddd5c7;border-radius:8px;background:#f0f2e9}.desktop-v1-map h2{font:normal 30px/1.2 Georgia,serif;color:#294336;margin:8px 0}.desktop-v1-map p{margin:0;color:#526257}.desktop-v1-map button{flex:none}}
 @media(max-width:1023px){.desktop-v1-map{display:none!important}}
+
+
+/* Desktop homepage surface polish, aligned with DESIGN_SYSTEM.md (Warm Forest).
+   Visual-only: no structural, mobile, navigation or content changes. */
+@media (min-width:1024px) {
+ .screen-home {
+  --home-paper:#FAF6ED;
+  --home-paper-soft:#F4EEE2;
+  --home-stone:#D6CBBB;
+  --home-forest:#314C3B;
+  --home-ink:#2E342E;
+ }
+ .screen-home .home-paper { color:var(--home-ink); }
+ .screen-home .entry-card {
+  border:1px solid var(--home-stone)!important;
+  border-radius:18px!important;
+  background:var(--home-paper-soft)!important;
+  box-shadow:0 3px 14px #23372b0d!important;
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
+ }
+ .screen-home .home-visit {
+  border:1px solid var(--home-stone)!important;
+  border-radius:20px!important;
+  background:var(--home-paper)!important;
+  box-shadow:0 4px 20px #23372b0b!important;
+ }
+ .screen-home .home-places-section .recommend-card {
+  border-color:var(--home-stone)!important;
+  border-radius:18px!important;
+ }
+ .screen-home .topic-preview-grid button {
+  border:1px solid var(--home-stone);
+  border-radius:18px!important;
+  overflow:hidden;
+ }
+ .screen-home .desktop-v1-map {
+  border-color:var(--home-stone);
+  border-radius:20px;
+  background:var(--home-paper-soft);
+ }
+ .screen-home .desktop-v1-menu {
+  border-color:var(--home-stone);
+  border-radius:16px;
+  background:var(--home-paper);
+ }
+ .screen-home .home-paper button:focus-visible,
+ .screen-home .home-entry-grid button:focus-visible {
+  outline:3px solid #A88859;
+  outline-offset:3px;
+ }
+}
+@media (min-width:1024px) and (hover:hover) and (prefers-reduced-motion:no-preference) {
+ .screen-home .entry-card:hover {
+  border-color:#AEB8A0!important;
+  box-shadow:0 8px 22px #23372b1c!important;
+ }
+}
