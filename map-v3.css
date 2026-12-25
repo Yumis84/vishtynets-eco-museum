@@ -87,6 +87,8 @@
 /* Mobile: central handle folds only the overlay; map, filters and navigation stay intact. */
 .screen-map .map-fold-button{display:none}
 @media(max-width:1023px){
+  .screen-map .map-title-row::after{content:none;display:none}
+  .screen-map .map-title-row .round-menu{margin-left:auto}
   .screen-map .map-top{transition:transform .22s ease}
   .screen-map .map-top .map-fold-button{
     position:absolute;display:grid;place-items:center;left:50%;bottom:-27px;
