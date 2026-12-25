@@ -53,6 +53,30 @@ fs.mkdirSync(out,{recursive:true});
   await page.locator('#mapSearch').fill('');assert.equal(await count('poi-pin'),total);
   await click('#mapFilterButton');await click('[data-map-sheet-category="Природа"] span');await pressed(chip('Природа'),true);
   await click('#mapLayersButton');await pressed(layer,true);await click('#sheetClose');
+  // Mobile overlay folds centrally without resetting search, selected category or markers.
+  const fold=page.locator('#mapFoldButton');
+  if(options.hasTouch){
+   const header=await page.locator('.screen-map .map-title-row').evaluate(row=>{const b=row.querySelector('.round-menu'),r=row.getBoundingClientRect(),m=b.getBoundingClientRect();return {badge:getComputedStyle(row,'::after').display,rightGap:Math.abs(r.right-m.right)}});
+   assert.equal(header.badge,'none','verified points badge hidden on mobile');
+   assert(header.rightGap<4,'menu aligns to right edge');
+   const before=await count('poi-pin');
+   await pressed(chip('Природа'),true);
+   assert.equal(await fold.getAttribute('aria-expanded'),'true');
+   await click('#mapFoldButton');
+   await page.waitForFunction(()=>document.querySelector('.map-top').classList.contains('is-folded'));
+   await page.locator('#mapSearch').waitFor({state:'hidden'});
+   assert.equal(await fold.getAttribute('aria-expanded'),'false');
+   await page.waitForTimeout(300);
+   const handle=await fold.boundingBox(); assert(handle&&handle.y>=-1&&handle.y+handle.height<65,'collapsed central handle must remain on-screen');
+   assert(Math.abs(handle.x+handle.width/2-page.viewportSize().width/2)<3,'handle must be centered');
+   assert.equal(await count('poi-pin'),before);
+   await click('#mapFoldButton');
+   await page.locator('#mapSearch').waitFor({state:'visible'});
+   assert.equal(await fold.getAttribute('aria-expanded'),'true');
+   await pressed(chip('Природа'),true);assert.equal(await count('poi-pin'),before);
+   await snapshot('fold-and-expand-preserves-filter');
+  }else assert.equal(await fold.isVisible(),false,'desktop stays unchanged');
+
   if(options.hasTouch){await click('#bottomNav [data-nav="home"]');await click('#bottomNav [data-nav="map"]')}else{await click('.screen-map [data-open-menu]');await click('[data-close-menu]')}await pressed(chip('Природа'),true);
   await click(chip('Все'));await click(chip('Гостевые дома'));await page.waitForSelector('.guest-pin');
   await page.screenshot({path:`${out}/${name}.png`});await snapshot('final');
