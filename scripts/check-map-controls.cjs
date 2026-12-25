@@ -139,6 +139,7 @@ fs.mkdirSync(out,{recursive:true});
  await geoPage.locator('#locateButton').tap();
  await geoPage.waitForFunction(()=>document.querySelector('#locateButton').classList.contains('is-located')&&!document.querySelector('#locateButton').disabled);
  assert.equal(await geoPage.locator('#mapCanvas .user-dot').count(),1,'repeat locate must retain one marker');
+ assert.equal(await geoPage.locator('#mapLocationStatus').isVisible(),false,'repeat locate must not show a success notice');
  await geoPage.waitForFunction(()=>{const d=document.querySelector('#mapCanvas .user-dot')?.getBoundingClientRect(),m=document.querySelector('#mapCanvas').getBoundingClientRect();return d&&Math.abs(d.x+d.width/2-(m.x+m.width/2))<8&&Math.abs(d.y+d.height/2-(m.y+m.height/2))<8});
  await geo.close();
  const denied=await browser.newPage({...devices['iPhone 13']});
