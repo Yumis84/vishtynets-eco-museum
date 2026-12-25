@@ -258,6 +258,7 @@ function bind(){
     locateButton.disabled=false;
     locateButton.removeAttribute('aria-busy');
     locateButton.classList.remove('is-locating');
+    locateButton.setAttribute('aria-label',state.userMarker?'Моё местоположение найдено. Центрировать карту':'Моё местоположение');
   }
   locateButton.onclick=()=>{
     if(!state.map){showLocationStatus('Карта загружается. Попробуйте ещё раз.',5000);return}
@@ -266,7 +267,8 @@ function bind(){
     locateButton.disabled=true;
     locateButton.setAttribute('aria-busy','true');
     locateButton.classList.add('is-locating');
-    showLocationStatus('Определяю местоположение…');
+    locateButton.setAttribute('aria-label','Определяю местоположение');
+    showLocationStatus('');
     if(state.userMarker)state.map.flyTo(state.userMarker.getLatLng(),15);
     navigator.geolocation.getCurrentPosition(pos=>{
       const ll=[pos.coords.latitude,pos.coords.longitude];
@@ -276,7 +278,7 @@ function bind(){
       finishLocationRequest();
       locateButton.classList.add('is-located');
       locateButton.setAttribute('aria-label','Моё местоположение найдено. Центрировать карту');
-      showLocationStatus('Местоположение найдено',2500);
+      showLocationStatus('');
     },error=>{
       finishLocationRequest();
       const message=error.code===1?'Разрешите доступ к геопозиции в настройках сайта.':error.code===3?'Местоположение не определилось вовремя. Попробуйте ещё раз.':'Не удалось определить местоположение. Проверьте геолокацию устройства.';
