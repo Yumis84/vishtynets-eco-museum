@@ -105,6 +105,8 @@ fs.mkdirSync(out,{recursive:true});
   assert(blank,'an unobstructed map background is required');
   await tapAt(blank);
   assert.equal(await page.locator('#mapCard .map-place-card').count(),0,'map background tap must dismiss the card');
+  await tapAt(point);await page.locator('#mapCard .map-place-card').waitFor({state:'visible'});
+  await tapAt(blank);assert.equal(await page.locator('#mapCard .map-place-card').count(),0,'reopened card must dismiss again');
   if(options.hasTouch){await click('#mapFoldButton');await page.locator('#mapSearch').waitFor({state:'visible'})}
   await page.locator('#mapSearch').dispatchEvent('input');
   assert.equal(await page.locator('#mapCard .map-place-card').count(),0,'marker redraw must not reopen a dismissed card');
