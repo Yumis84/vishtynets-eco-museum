@@ -188,7 +188,7 @@ async function loadLeaflet(){
 }
 async function ensureMap(){
   try{await loadLeaflet()}catch(e){$('#mapCanvas').innerHTML='<div style="padding:180px 20px;text-align:center;color:#5e695f">Не удалось загрузить карту.</div>';return}
-  if(!state.map){state.map=L.map('mapCanvas',{zoomControl:false,attributionControl:true}).setView([54.402,22.387],13);state.map.attributionControl.setPrefix(false);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(state.map);L.control.zoom({position:'bottomright'}).addTo(state.map);state.markerLayer=L.layerGroup().addTo(state.map);renderMapCategories();renderMapMarkers();setTimeout(()=>state.map.invalidateSize(),50)}else{setTimeout(()=>state.map.invalidateSize(),50);renderMapMarkers()}
+  if(!state.map){state.map=L.map('mapCanvas',{zoomControl:false,attributionControl:true}).setView([54.402,22.387],13);state.map.attributionControl.setPrefix(false);state.map.on('click',()=>{state.selectedPoint=null;$('#mapCard').replaceChildren()});L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(state.map);L.control.zoom({position:'bottomright'}).addTo(state.map);state.markerLayer=L.layerGroup().addTo(state.map);renderMapCategories();renderMapMarkers();setTimeout(()=>state.map.invalidateSize(),50)}else{setTimeout(()=>state.map.invalidateSize(),50);renderMapMarkers()}
 }
 const MAP_CATEGORIES=['Все','Природа','История','Камни','Мосты','Музей','Гостевые дома'];
 function renderMapCategories(){

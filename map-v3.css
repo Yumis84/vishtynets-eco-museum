@@ -91,16 +91,16 @@
   .screen-map .map-title-row .round-menu{margin-left:auto}
   .screen-map .map-top{transition:transform .22s ease}
   .screen-map .map-top .map-fold-button{
-    position:absolute;display:grid;place-items:center;left:50%;bottom:-27px;
-    transform:translateX(-50%);width:64px;height:40px;padding:0;
+    position:absolute;display:grid;place-items:center;left:50%;bottom:-22px;
+    transform:translateX(-50%);width:54px;height:36px;padding:0;
     border:1px solid #d5cdbc;border-radius:0 0 15px 15px;
     background:#fbf7ee;color:#36513f;box-shadow:0 5px 12px rgba(44,59,47,.12);
     pointer-events:auto;cursor:pointer;z-index:1;touch-action:manipulation
   }
-  .screen-map .map-fold-button svg{transition:transform .22s ease}
+  .screen-map .map-fold-button svg{width:17px;height:17px;transition:transform .22s ease}
   .screen-map .map-top.is-folded{transform:translateY(calc(-100% - 10px - env(safe-area-inset-top)))}
   .screen-map .map-top.is-folded > :not(.map-fold-button){visibility:hidden;pointer-events:none}
-  .screen-map .map-top.is-folded .map-fold-button{bottom:-40px;border-radius:0 0 15px 15px}
+  .screen-map .map-top.is-folded .map-fold-button{bottom:-36px;border-radius:0 0 15px 15px}
   .screen-map .map-top.is-folded .map-fold-button svg{transform:rotate(180deg)}
 }
 @media(prefers-reduced-motion:reduce){
