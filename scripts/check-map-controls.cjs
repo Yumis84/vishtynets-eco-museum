@@ -56,6 +56,9 @@ fs.mkdirSync(out,{recursive:true});
   // Mobile overlay folds centrally without resetting search, selected category or markers.
   const fold=page.locator('#mapFoldButton');
   if(options.hasTouch){
+   const header=await page.locator('.screen-map .map-title-row').evaluate(row=>{const b=row.querySelector('.round-menu'),r=row.getBoundingClientRect(),m=b.getBoundingClientRect();return {badge:getComputedStyle(row,'::after').display,rightGap:Math.abs(r.right-m.right)}});
+   assert.equal(header.badge,'none','verified points badge hidden on mobile');
+   assert(header.rightGap<4,'menu aligns to right edge');
    const before=await count('poi-pin');
    await pressed(chip('Природа'),true);
    assert.equal(await fold.getAttribute('aria-expanded'),'true');
