@@ -152,6 +152,14 @@ fs.mkdirSync(out,{recursive:true});
  assert.equal(await denied.locator('#locateButton').isEnabled(),true,'denied location should be retryable');
  assert.equal(await denied.locator('#mapCanvas .user-dot').count(),0,'denial must not invent location');
  await denied.close();results.push({name:'geolocation-granted-and-denied',result:'PASS'});
+ // A new chat opens with the approved Alex guide identity, without contacting the backend.
+ const guide=await browser.newPage({...devices['iPhone 13']});
+ await guide.goto(base);await guide.locator('#bottomNav [data-nav="ai"]').tap();
+ await guide.locator('.screen-ai .ai-header-line1').waitFor({state:'visible'});
+ assert.match(await guide.locator('.screen-ai .ai-header-line1').innerText(),/Путеводитель Алекс/);
+ assert.equal(await guide.locator('.screen-ai .ai-header-line2').innerText(),'Виштынецкая возвышенность');
+ assert.equal(await guide.locator('.screen-ai .ai-message-assistant').first().innerText(),"Здравствуйте! Меня зовут Алекс, я ваш путеводитель по Виштынецкой возвышенности. Расскажу о Роминтской пуще, Краснолесье, озере и музее, подскажу интересные места, маршруты и где остановиться.");
+ await guide.close();results.push({name:'alex-guide-branding',result:'PASS'});
  fs.writeFileSync(`${out}/results.json`,JSON.stringify(results,null,2));
  console.log(JSON.stringify(results,null,2));await browser.close();
 })().catch(e=>{console.error(e);process.exit(1)});
