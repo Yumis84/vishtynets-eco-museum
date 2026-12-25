@@ -79,6 +79,34 @@ fs.mkdirSync(out,{recursive:true});
 
   if(options.hasTouch){await click('#bottomNav [data-nav="home"]');await click('#bottomNav [data-nav="map"]')}else{await click('.screen-map [data-open-menu]');await click('[data-close-menu]')}await pressed(chip('Природа'),true);
   await click(chip('Все'));await click(chip('Гостевые дома'));await page.waitForSelector('.guest-pin');
+  // A real tap on an unobstructed map background must dismiss the selected card,
+  // and a later marker redraw must not resurrect the dismissed point.
+  if(options.hasTouch){await click('#mapFoldButton');await page.locator('#mapSearch').waitFor({state:'hidden'});await page.waitForTimeout(300)}
+  const point=await page.evaluate(()=>{
+   for(const el of document.querySelectorAll('.leaflet-marker-pane .poi-pin')){
+    const r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
+    if(document.elementFromPoint(x,y)?.closest('.poi-pin')===el)return {x,y};
+   }return null;
+  });
+  assert(point,'a visible museum marker is required');
+  const tapAt=({x,y})=>options.hasTouch?page.touchscreen.tap(x,y):page.mouse.click(x,y);
+  await tapAt(point);await page.locator('#mapCard .map-place-card').waitFor({state:'visible'});
+  const blank=await page.evaluate(()=>{
+   const map=document.querySelector('#mapCanvas'),r=map.getBoundingClientRect();
+   for(let y=Math.max(0,r.top)+20;y<Math.min(innerHeight,r.bottom)-20;y+=24)
+    for(let x=Math.max(0,r.left)+20;x<Math.min(innerWidth,r.right)-20;x+=24){
+     const el=document.elementFromPoint(x,y);
+     if(el&&map.contains(el)&&!el.closest('.leaflet-marker-icon,.leaflet-control,.leaflet-popup'))return {x,y};
+    }return null;
+  });
+  assert(blank,'an unobstructed map background is required');
+  await tapAt(blank);
+  assert.equal(await page.locator('#mapCard .map-place-card').count(),0,'map background tap must dismiss the card');
+  if(options.hasTouch){await click('#mapFoldButton');await page.locator('#mapSearch').waitFor({state:'visible'})}
+  await page.locator('#mapSearch').dispatchEvent('input');
+  assert.equal(await page.locator('#mapCard .map-place-card').count(),0,'marker redraw must not reopen a dismissed card');
+  assert.equal(await count('poi-pin'),total);
+  await pressed(chip('Гостевые дома'),true);assert.equal(await count('guest-pin'),expectedGuests);
   await page.screenshot({path:`${out}/${name}.png`});await snapshot('final');
   await Promise.all(captures);assert.deepEqual(scripts,expectedScripts);assert.deepEqual(errors,[]);results.push({name,scripts,errors,expectedGuests,serviceWorkers});await page.close();
  }
