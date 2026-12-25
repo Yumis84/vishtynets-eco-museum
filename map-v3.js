@@ -112,7 +112,27 @@ function observeMapUi(){
   }).observe(cardWrap,{childList:true,subtree:true});
 }
 
+function installMapFold(){
+  const panel=$('.map-top',screen);
+  if(!panel||panel.querySelector('#mapFoldButton'))return;
+  const button=document.createElement('button');
+  button.id='mapFoldButton';
+  button.className='map-fold-button';
+  button.type='button';
+  button.setAttribute('aria-controls','mapSearch mapFilterButton mapLayersButton mapCategories');
+  button.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m6 15 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function setFolded(folded){
+    panel.classList.toggle('is-folded',folded);
+    button.setAttribute('aria-expanded',String(!folded));
+    button.setAttribute('aria-label',folded?'Развернуть панель карты':'Свернуть панель карты');
+    button.title=button.getAttribute('aria-label');
+  }
+  panel.appendChild(button);
+  setFolded(false);
+  button.addEventListener('click',()=>setFolded(!panel.classList.contains('is-folded')));
+}
 function init(){
+  installMapFold();
   filterButton.onclick=openFilterSheet;
   // app.js owns layers and map state; this module only decorates controls.
   enhanceCategoryChips();
