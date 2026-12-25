@@ -160,6 +160,17 @@ fs.mkdirSync(out,{recursive:true});
  assert.equal(await guide.locator('.screen-ai .ai-header-line2').innerText(),'Виштынецкая возвышенность');
  assert.equal(await guide.locator('.screen-ai .ai-message-assistant').first().innerText(),"Здравствуйте! Меня зовут Алекс, я ваш путеводитель по Виштынецкой возвышенности. Расскажу о Роминтской пуще, Краснолесье, озере и музее, подскажу интересные места, маршруты и где остановиться.");
  await guide.close();results.push({name:'alex-guide-branding',result:'PASS'});
+ // Both old bare-domain messages and full HTTPS URLs render as real, tappable links.
+ const links=await browser.newPage({...devices['iPhone 13']});
+ await links.addInitScript(()=>localStorage.setItem('vishtynets_ai_history',JSON.stringify([{role:'assistant',text:'Каталог: hostframe.ru. Прямая ссылка: https://hostframe.ru/.'}])));
+ await links.context().route('https://hostframe.ru/**',route=>route.fulfill({status:200,contentType:'text/html',body:'<p>Hostframe link target</p>'}));
+ await links.goto(base);await links.locator('#bottomNav [data-nav="ai"]').tap();
+ const anchors=links.locator('.screen-ai .ai-message-assistant a');
+ assert.equal(await anchors.count(),2,'both bare domain and full URL must become anchors');
+ for(const a of await anchors.all()){assert.equal(await a.getAttribute('href'),'https://hostframe.ru/');assert.equal(await a.getAttribute('target'),'_blank')}
+ const [popup]=await Promise.all([links.waitForEvent('popup'),anchors.first().tap()]);
+ await popup.waitForLoadState('domcontentloaded');assert.equal(new URL(popup.url()).hostname,'hostframe.ru');
+ await popup.close();await links.close();results.push({name:'alex-hostframe-link',result:'PASS'});
  fs.writeFileSync(`${out}/results.json`,JSON.stringify(results,null,2));
  console.log(JSON.stringify(results,null,2));await browser.close();
 })().catch(e=>{console.error(e);process.exit(1)});
