@@ -34,6 +34,10 @@
 /* Геолокация */
 .screen-map .locate-button{right:14px;bottom:184px;width:52px;height:52px;border-radius:50%;background:#fbf7ee;border-color:#cec5b5;box-shadow:0 7px 18px rgba(44,59,47,.15)}
 .screen-map .locate-button .v3-svg-icon{width:25px;height:25px}
+.screen-map .locate-button.is-located{background:#dce8d7;border-color:#78906f;color:#36513f}
+.screen-map .locate-button.is-locating{background:#e8e4d7;border-color:#78906f;color:#36513f;opacity:1;cursor:progress;box-shadow:0 0 0 3px rgba(109,139,106,.22)}
+.screen-map .map-location-status{position:absolute;z-index:615;right:14px;bottom:244px;max-width:min(270px,calc(100% - 28px));padding:10px 12px;border:1px solid #d5cdbc;border-radius:12px;background:#fbf7ee;color:#36513f;font-size:13px;font-weight:650;line-height:1.35;box-shadow:0 5px 16px rgba(44,59,47,.15);pointer-events:none}
+.screen-map .map-location-status:empty{display:none}
 
 /* Карточка выбранной точки — крупный bottom card */
 .screen-map .map-card-wrap{left:10px;right:10px;bottom:10px}
