@@ -247,7 +247,42 @@ function bind(){
   $('#articleFavoritesToggle').onclick=()=>{state.articleFavoritesOnly=!state.articleFavoritesOnly;renderArticles()};
   $('#favoritesToggle').onclick=()=>{const only=$('#favoritesToggle').classList.toggle('is-active');$('#favoritesToggle').textContent=only?'♥ Избранное':'♡ Избранное';if(only){const q=$('#exploreSearch').value;$('#exploreSearch').value='';const rows=points.filter(p=>isFav(p.id));$('#exploreList').innerHTML=rows.map(p=>`<article class="place-row" data-open-place="${esc(p.id)}"><div class="place-row-media"><img src="${esc(imageForPoint(p))}" alt=""></div><div class="place-row-copy"><span class="place-type">${esc(primaryCategory(p))}</span><h3>${esc(p.name)}</h3><p>${esc(p.shortDescription||'')}</p></div></article>`).join('')||'<div class="surface-card" style="padding:18px;color:#6f756e">Избранных мест пока нет.</div>';$$('[data-open-place]').forEach(r=>r.onclick=()=>openPlace(r.dataset.openPlace));$('#favoritesToggle').dataset.oldQuery=q}else renderExplore()};
   $('#routeMuseum').onclick=()=>window.open('https://yandex.ru/maps/?rtext=~54.394535,22.374779&rtt=auto','_blank','noopener');
-  $('#locateButton').onclick=()=>{if(!navigator.geolocation||!state.map)return;navigator.geolocation.getCurrentPosition(pos=>{const ll=[pos.coords.latitude,pos.coords.longitude];if(state.userMarker)state.userMarker.remove();state.userMarker=L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="user-dot"></div>',iconSize:[15,15],iconAnchor:[7,7]})}).addTo(state.map);state.map.flyTo(ll,15)},()=>{}, {enableHighAccuracy:true,timeout:8000})};
+  const locateButton=$('#locateButton'), locationStatus=$('#mapLocationStatus');
+  let locationStatusTimer;
+  function showLocationStatus(message, duration=0){
+    clearTimeout(locationStatusTimer);
+    locationStatus.textContent=message;
+    if(duration)locationStatusTimer=setTimeout(()=>{locationStatus.textContent=''},duration);
+  }
+  function finishLocationRequest(){
+    locateButton.disabled=false;
+    locateButton.removeAttribute('aria-busy');
+    locateButton.classList.remove('is-locating');
+  }
+  locateButton.onclick=()=>{
+    if(!state.map){showLocationStatus('Карта загружается. Попробуйте ещё раз.',5000);return}
+    if(!navigator.geolocation){showLocationStatus('Геопозиция недоступна в этом браузере.',7000);return}
+    if(locateButton.disabled)return;
+    locateButton.disabled=true;
+    locateButton.setAttribute('aria-busy','true');
+    locateButton.classList.add('is-locating');
+    showLocationStatus('Определяю местоположение…');
+    if(state.userMarker)state.map.flyTo(state.userMarker.getLatLng(),15);
+    navigator.geolocation.getCurrentPosition(pos=>{
+      const ll=[pos.coords.latitude,pos.coords.longitude];
+      if(state.userMarker)state.userMarker.setLatLng(ll);
+      else state.userMarker=L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="user-dot"></div>',iconSize:[17,17],iconAnchor:[8.5,8.5]})}).addTo(state.map);
+      state.map.flyTo(ll,15);
+      finishLocationRequest();
+      locateButton.classList.add('is-located');
+      locateButton.setAttribute('aria-label','Моё местоположение найдено. Центрировать карту');
+      showLocationStatus('Местоположение найдено',2500);
+    },error=>{
+      finishLocationRequest();
+      const message=error.code===1?'Разрешите доступ к геопозиции в настройках сайта.':error.code===3?'Местоположение не определилось вовремя. Попробуйте ещё раз.':'Не удалось определить местоположение. Проверьте геолокацию устройства.';
+      showLocationStatus(message,7000);
+    },{enableHighAccuracy:true,timeout:15000,maximumAge:30000});
+  };
   $('#mapFilterButton').onclick=()=>showSheet('<span class="eyebrow">Карта</span><h2>Фильтры</h2><p>Выберите категорию прямо над картой. На карте показываются только места с проверенными координатами. Непроверенные точки не публикуются как маркеры.</p>');
   $('#mapLayersButton').onclick=()=>{
     const renderLayerSheet=()=>{
