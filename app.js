@@ -10,7 +10,7 @@ const pointById=id=>points.find(p=>p.id===id);
 const articleById=id=>articles.find(a=>a.id===id);
 const FAVORITES_KEY='vishtynets_v2_favorites';
 const favorites=new Set(JSON.parse(localStorage.getItem(FAVORITES_KEY)||'[]'));
-const state={screen:'home',previous:'home',exploreCategory:'Все',articleCategory:'Все',articleFavoritesOnly:false,mapCategory:'Все',showMuseum:true,showGuests:false,map:null,markerLayer:null,userMarker:null,guestHouses:[],selectedPoint:null};
+const state={screen:'home',previous:'home',exploreCategory:'Все',articleCategory:'Все',articleFavoritesOnly:false,mapCategory:'Все',showMuseum:true,showGuests:false,map:null,userMarker:null,guestHouses:[],selectedPoint:null};
 const FALLBACK_FOREST='https://raw.githubusercontent.com/falke0039/wystynez/main/sc-pic/i1423.jpg';
 const FALLBACK_MUSEUM='https://raw.githubusercontent.com/falke0039/wystynez/main/sc-pic/i1665.jpg';
 
@@ -181,14 +181,23 @@ function menuSection(type){
 }
 function listArticles(filter){const list=articles.filter(filter).slice(0,12);return list.length?`<div>${list.map(a=>`<button data-sheet-article="${esc(a.id)}" class="btn-light" style="width:100%;margin:4px 0;text-align:left">${esc(a.title)}</button>`).join('')}</div>`:'<p>Материалы будут добавлены после полного разбора старого сайта.</p>'}
 
-async function loadLeaflet(){
-  if(window.L)return;
-  if(!document.querySelector('link[data-leaflet]')){const link=document.createElement('link');link.rel='stylesheet';link.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';link.dataset.leaflet='1';document.head.appendChild(link)}
-  await new Promise((resolve,reject)=>{const existing=document.querySelector('script[data-leaflet]');if(existing){existing.addEventListener('load',resolve,{once:true});if(window.L)resolve();return}const s=document.createElement('script');s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';s.dataset.leaflet='1';s.onload=resolve;s.onerror=reject;document.body.appendChild(s)})
-}
+let mapInitPromise=null,mapPendingFly=null;
 async function ensureMap(){
-  try{await loadLeaflet()}catch(e){$('#mapCanvas').innerHTML='<div style="padding:180px 20px;text-align:center;color:#5e695f">Не удалось загрузить карту.</div>';return}
-  if(!state.map){state.map=L.map('mapCanvas',{zoomControl:false,attributionControl:true}).setView([54.402,22.387],13);state.map.attributionControl.setPrefix(false);state.map.on('click',()=>{state.selectedPoint=null;$('#mapCard').replaceChildren()});L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(state.map);L.control.zoom({position:'bottomright'}).addTo(state.map);state.markerLayer=L.layerGroup().addTo(state.map);renderMapCategories();renderMapMarkers();setTimeout(()=>state.map.invalidateSize(),50)}else{setTimeout(()=>state.map.invalidateSize(),50);renderMapMarkers()}
+  if(state.map){setTimeout(()=>state.map.invalidateSize(),50);renderMapMarkers();return}
+  if(!mapInitPromise)mapInitPromise=(async()=>{
+    renderMapCategories();
+    try{
+      const hostname=location.hostname.toLowerCase();
+      const key=(hostname==='vishtynets.ru'||hostname.endsWith('.vishtynets.ru'))?document.querySelector('meta[name="museum-yandex-map-key"]')?.content.trim():'';
+      state.map=await window.MuseumMapProvider.create({element:$('#mapCanvas'),key,center:[54.402,22.387],zoom:13,onBackgroundClick:()=>{state.selectedPoint=null;$('#mapCard').replaceChildren()}});
+      renderMapCategories();renderMapMarkers();
+      const pending=mapPendingFly;mapPendingFly=null;
+      if(pending&&state.selectedPoint===pending)selectMapPoint(pending,true);
+      setTimeout(()=>state.map.invalidateSize(),50);
+    }catch(error){$('#mapCanvas').innerHTML='<div style="padding:180px 20px;text-align:center;color:#5e695f">Не удалось загрузить карту.</div>'}
+    finally{mapInitPromise=null}
+  })();
+  return mapInitPromise;
 }
 const MAP_CATEGORIES=['Все','Природа','История','Камни','Мосты','Музей','Гостевые дома'];
 function renderMapCategories(){
@@ -196,17 +205,17 @@ function renderMapCategories(){
   $$('[data-map-category]').forEach(b=>b.onclick=async()=>{const c=b.dataset.mapCategory;if(c==='Гостевые дома'){state.showGuests=!state.showGuests;renderMapCategories();renderMapMarkers();if(state.showGuests)await loadGuestHouses()}else if(c==='Все'){const wasAll=state.mapCategory==='Все'&&state.showMuseum;state.mapCategory='Все';state.showMuseum=!wasAll}else if(state.mapCategory===c&&state.showMuseum){state.showMuseum=false}else{state.mapCategory=c;state.showMuseum=true}renderMapCategories();renderMapMarkers()});
 }
 function mapPointMatches(p){return Number.isFinite(p.lat)&&Number.isFinite(p.lng)&&(p.articleIds||[]).length&&pointMatchesCategory(p,state.mapCategory)}
-function mapPin(content,guest=false){return L.divIcon({className:'',html:`<div class="${guest?'guest-pin':'poi-pin'}"><span>${content}</span></div>`,iconSize:[34,34],iconAnchor:[17,33]})}
+function mapPin(content,guest=false){return {html:`<div class="${guest?'guest-pin':'poi-pin'}"><span>${content}</span></div>`,size:[34,34],anchor:[17,33]}}
 function renderMapMarkers(){
   if(!state.showGuests&&$('#mapCard .guest-place-card'))$('#mapCard').innerHTML='';
-  if(!state.markerLayer)return;state.markerLayer.clearLayers();const q=($('#mapSearch')?.value||'').trim().toLowerCase();
-  if(state.showMuseum)points.filter(mapPointMatches).filter(p=>!q||[p.name,p.shortDescription,p.category,...(p.categories||[])].join(' ').toLowerCase().includes(q)).forEach(p=>{const marker=L.marker([p.lat,p.lng],{icon:mapPin(categoryIcon(primaryCategory(p)))}).addTo(state.markerLayer);marker.on('click',()=>selectMapPoint(p))});
-  if(state.showGuests)state.guestHouses.filter(h=>Number.isFinite(h.lat)&&Number.isFinite(h.lng)).filter(h=>!q||[h.name,h.address,h.description].join(' ').toLowerCase().includes(q)).forEach(h=>{const marker=L.marker([h.lat,h.lng],{icon:mapPin('⌂',true)}).addTo(state.markerLayer);marker.on('click',()=>selectGuest(h))});
+  if(!state.map)return;state.map.clearMarkers();const q=($('#mapSearch')?.value||'').trim().toLowerCase();
+  if(state.showMuseum)points.filter(mapPointMatches).filter(p=>!q||[p.name,p.shortDescription,p.category,...(p.categories||[])].join(' ').toLowerCase().includes(q)).forEach(p=>{state.map.addMarker([p.lat,p.lng],mapPin(categoryIcon(primaryCategory(p))),()=>selectMapPoint(p))});
+  if(state.showGuests)state.guestHouses.filter(h=>Number.isFinite(h.lat)&&Number.isFinite(h.lng)).filter(h=>!q||[h.name,h.address,h.description].join(' ').toLowerCase().includes(q)).forEach(h=>{state.map.addMarker([h.lat,h.lng],mapPin('⌂',true),()=>selectGuest(h))});
   if(state.selectedPoint && state.showMuseum && mapPointMatches(state.selectedPoint))selectMapPoint(state.selectedPoint,false);
   else if(!state.showMuseum || (state.selectedPoint && !mapPointMatches(state.selectedPoint))){state.selectedPoint=null;$('#mapCard').innerHTML='';}
 }
 function selectMapPoint(p,fly=false){
-  if(!p||!Number.isFinite(p.lat)||!state.map)return;state.selectedPoint=p;if(fly)state.map.flyTo([p.lat,p.lng],15);
+  if(!p||!Number.isFinite(p.lat))return;state.selectedPoint=p;if(!state.map){if(fly)mapPendingFly=p;return}if(fly)state.map.flyTo([p.lat,p.lng],15);
   const related=(p.articleIds||[]).map(articleById).filter(Boolean);
   $('#mapCard').innerHTML=`<article class="map-place-card"><div class="map-place-photo"><img src="${esc(imageForPoint(p))}" alt="" onerror="this.style.display='none'"></div><div class="map-place-copy"><span class="eyebrow">${esc(primaryCategory(p))}</span><h3>${esc(p.name)}</h3><p>${esc(p.shortDescription||'')}</p><div class="map-place-actions">${related.length?`<button data-map-article="${esc(related[0].id)}" type="button">Статья</button>`:''}<a href="https://yandex.ru/maps/?rtext=~${p.lat},${p.lng}&rtt=auto" target="_blank" rel="noopener">Маршрут</a></div></div></article>`;
   $('[data-map-article]')?.addEventListener('click',e=>openArticle(e.currentTarget.dataset.mapArticle));
@@ -273,7 +282,7 @@ function bind(){
     navigator.geolocation.getCurrentPosition(pos=>{
       const ll=[pos.coords.latitude,pos.coords.longitude];
       if(state.userMarker)state.userMarker.setLatLng(ll);
-      else state.userMarker=L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="user-dot"></div>',iconSize:[17,17],iconAnchor:[8.5,8.5]})}).addTo(state.map);
+      else state.userMarker=state.map.addMarker(ll,{html:'<div class="user-dot"></div>',size:[17,17],anchor:[8.5,8.5]},null,true);
       state.map.flyTo(ll,15);
       finishLocationRequest();
       locateButton.classList.add('is-located');

@@ -9,20 +9,20 @@ fs.mkdirSync(out,{recursive:true});
  const catalog=await fetch('https://raw.githubusercontent.com/Yumis84/guest-house-map/main/guest-houses.js').then(r=>{assert(r.ok);return r.text()});
  const literal=catalog.match(/window\.GUEST_HOUSES\s*=\s*(\[[\s\S]*?\]);/);assert(literal);
  const expectedGuests=require('node:vm').runInNewContext(literal[1],{}, {timeout:1000}).filter(h=>h&&h.active!==false&&!h.parentId&&Number.isFinite(h.lat)&&Number.isFinite(h.lng)).length;assert(expectedGuests>0);
- const expectedScripts=Object.fromEntries(['app.js','map-v3.js','icons-v3-runtime.js'].map(p=>[p,require('node:crypto').createHash('sha256').update(fs.readFileSync(p)).digest('hex')]));
+ const expectedScripts=Object.fromEntries(['app.js','map-v3.js','icons-v3-runtime.js','museum-map-provider.js'].map(p=>[p,require('node:crypto').createHash('sha256').update(fs.readFileSync(p)).digest('hex')]));
  const results=[];
  for(const config of [{name:'mobile-390',...devices['iPhone 13']},{name:'mobile-360',viewport:{width:360,height:800},isMobile:true,hasTouch:true},{name:'desktop',viewport:{width:1366,height:900}}]){
   const {name,...options}=config;
   const page=await browser.newPage(options),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   const scripts={},captures=[];
-  page.on('response',r=>{if(/\/(app|map-v3|icons-v3-runtime)\.js\?/.test(r.url()))captures.push((async()=>{scripts[new URL(r.url()).pathname.split('/').pop()]=require('node:crypto').createHash('sha256').update(await r.body()).digest('hex')})())});
+  page.on('response',r=>{if(/\/(app|map-v3|icons-v3-runtime|museum-map-provider)\.js\?/.test(r.url()))captures.push((async()=>{scripts[new URL(r.url()).pathname.split('/').pop()]=require('node:crypto').createHash('sha256').update(await r.body()).digest('hex')})())});
   await page.goto(base,{waitUntil:'load'});
   const serviceWorkers=await page.evaluate(async()=>navigator.serviceWorker?(await navigator.serviceWorker.getRegistrations()).length:0);assert.equal(serviceWorkers,0);
   const click=async selector=>{const loc=page.locator(selector);options.hasTouch?await loc.tap():await loc.click()};
   const chip=c=>`#mapCategories [data-map-category="${c}"]`;
   const pressed=async(selector,on)=>assert.equal(await page.locator(selector).getAttribute('aria-pressed'),String(on),selector);
-  const count=async type=>page.locator('.leaflet-marker-pane .'+type).count();
+  const count=async type=>page.locator('#mapCanvas .'+type).count();
   const snapshot=async step=>results.push({name,step,poi:await count('poi-pin'),guests:await count('guest-pin'),chips:await page.locator('#mapCategories button').evaluateAll(bs=>bs.map(b=>({label:b.dataset.mapCategory,pressed:b.getAttribute('aria-pressed'),active:b.classList.contains('is-active')})))});
   await click(options.hasTouch?'#bottomNav [data-nav="map"]':'.desktop-home-nav [data-nav="map"]');
   await page.waitForSelector('script[data-map-v3-safe]',{state:'attached'});
@@ -86,7 +86,7 @@ fs.mkdirSync(out,{recursive:true});
   // and a later marker redraw must not resurrect the dismissed point.
   if(options.hasTouch){await click('#mapFoldButton');await page.locator('#mapSearch').waitFor({state:'hidden'});await page.waitForTimeout(300)}
   const point=await page.evaluate(()=>{
-   for(const el of document.querySelectorAll('.leaflet-marker-pane .poi-pin')){
+   for(const el of document.querySelectorAll('#mapCanvas .poi-pin')){
     const r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
     if(document.elementFromPoint(x,y)?.closest('.poi-pin')===el)return {x,y};
    }return null;
@@ -99,7 +99,7 @@ fs.mkdirSync(out,{recursive:true});
    for(let y=Math.max(0,r.top)+20;y<Math.min(innerHeight,r.bottom)-20;y+=24)
     for(let x=Math.max(0,r.left)+20;x<Math.min(innerWidth,r.right)-20;x+=24){
      const el=document.elementFromPoint(x,y);
-     if(el&&map.contains(el)&&!el.closest('.leaflet-marker-icon,.leaflet-control,.leaflet-popup'))return {x,y};
+     if(el&&map.contains(el)&&!el.closest('.poi-pin,.guest-pin,.user-dot,.leaflet-marker-icon,.leaflet-control,.leaflet-popup,[class*="controls-pane"],[class*="copyright"],[class*="map-open"]'))return {x,y};
     }return null;
   });
   assert(blank,'an unobstructed map background is required');
@@ -135,7 +135,7 @@ fs.mkdirSync(out,{recursive:true});
  assert.equal(await geoPage.locator('#mapLocationStatus').isVisible(),false,'success must only highlight the location button');
  assert.equal(await geoPage.locator('#locateButton').isEnabled(),true);
  await geoPage.waitForFunction(()=>{const d=document.querySelector('#mapCanvas .user-dot')?.getBoundingClientRect(),m=document.querySelector('#mapCanvas').getBoundingClientRect();return d&&Math.abs(d.x+d.width/2-(m.x+m.width/2))<8&&Math.abs(d.y+d.height/2-(m.y+m.height/2))<8});
- await geoPage.locator('.leaflet-control-zoom-out').tap();
+ await geoPage.locator('.leaflet-control-zoom-out,[class*="zoom__minus"]').first().tap();
  await geoPage.locator('#locateButton').tap();
  await geoPage.waitForFunction(()=>document.querySelector('#locateButton').classList.contains('is-located')&&!document.querySelector('#locateButton').disabled);
  assert.equal(await geoPage.locator('#mapCanvas .user-dot').count(),1,'repeat locate must retain one marker');
