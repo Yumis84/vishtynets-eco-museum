@@ -114,3 +114,11 @@
 
 /* Keep the provider's attribution and Open in Maps controls unobscured. */
 .screen-map #mapCanvas[data-map-provider="yandex"] ~ .map-card-wrap{bottom:42px}
+
+/* Dedicated desktop map: keep the app navigation and mobile layout intact. */
+@media (min-width:1024px){
+  .screen-map.is-active{left:0;right:0;width:100%;transform:none}
+  .screen-map .map-top{left:20px;right:auto;width:420px;max-width:calc(100% - 40px)}
+  .screen-map .map-chips{flex-wrap:wrap;overflow:visible;scroll-snap-type:none;margin:9px 0 0;padding:0}
+  .screen-map .map-card-wrap{left:20px;right:auto;width:460px;max-width:calc(100% - 40px)}
+}
