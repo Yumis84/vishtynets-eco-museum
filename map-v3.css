@@ -111,3 +111,6 @@
 @media(prefers-reduced-motion:reduce){
   .screen-map .map-top,.screen-map .map-fold-button svg{transition:none!important}
 }
+
+/* Keep the provider's attribution and Open in Maps controls unobscured. */
+.screen-map #mapCanvas[data-map-provider="yandex"] ~ .map-card-wrap{bottom:42px}

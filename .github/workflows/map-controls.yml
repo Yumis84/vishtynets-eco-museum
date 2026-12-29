@@ -2,9 +2,9 @@ name: Map controls regression
 on:
   push:
     branches: [main]
-    paths: ['app.js', 'map-v3.js', 'map-v3.css', 'app.css', 'icons-v3-runtime.js', 'index.html', 'scripts/check-map-controls.cjs', '.github/workflows/map-controls.yml']
+    paths: ['app.js', 'museum-map-provider.js', 'scripts/check-map-provider.cjs', 'map-v3.js', 'map-v3.css', 'app.css', 'icons-v3-runtime.js', 'index.html', 'scripts/check-map-controls.cjs', '.github/workflows/map-controls.yml']
   pull_request:
-    paths: ['app.js', 'map-v3.js', 'map-v3.css', 'app.css', 'icons-v3-runtime.js', 'index.html', 'scripts/check-map-controls.cjs', '.github/workflows/map-controls.yml']
+    paths: ['app.js', 'museum-map-provider.js', 'scripts/check-map-provider.cjs', 'map-v3.js', 'map-v3.css', 'app.css', 'icons-v3-runtime.js', 'index.html', 'scripts/check-map-controls.cjs', '.github/workflows/map-controls.yml']
   workflow_dispatch:
     inputs:
       target_url:
@@ -26,7 +26,7 @@ jobs:
         run: |
           python3 - <<'PYTHON'
           import urllib.request, time, hashlib
-          paths=['index.html','app.js','map-v3.js','icons-v3-runtime.js']
+          paths=['index.html','app.js','map-v3.js','icons-v3-runtime.js','museum-map-provider.js']
           for attempt in range(40):
               try:
                   matches=all(urllib.request.urlopen('https://vishtynets.ru/'+p,timeout=15).read()==open(p,'rb').read() for p in paths)
@@ -36,6 +36,8 @@ jobs:
               time.sleep(15)
           else: raise SystemExit('Published script chain did not match checkout')
           PYTHON
+      - name: Map provider adapter unit checks
+        run: node scripts/check-map-provider.cjs
       - name: Mobile touch and desktop regression
         env:
           MAP_TEST_URL: ${{ github.event_name == 'push' && 'https://vishtynets.ru/' || inputs.target_url }}
