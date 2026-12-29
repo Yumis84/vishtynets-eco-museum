@@ -57,7 +57,7 @@ function makeYandex(api,{element,center,zoom,onBackgroundClick}){
     map=new api.Map(element,{center,zoom,controls:['zoomControl']},{suppressMapOpenBlock:false,autoFitToViewport:'always'});
     // Do not request geocoder, panorama, search, router or any additional API.
     // The visitor may still drag, pinch, double-click and use the zoom buttons.
-    map.behaviors.disable('scrollZoom');
+    map.behaviors.enable('scrollZoom');
     const control=map.controls.get('zoomControl');
     if(control)control.options.set('position',{right:14,bottom:40});
     map.events.add('click',event=>{if(event.get('target')===map)onBackgroundClick()});
