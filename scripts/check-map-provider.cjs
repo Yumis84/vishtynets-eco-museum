@@ -7,7 +7,7 @@ function fixture(mode){
  const hashes=[],created=[],removed=[],events={},calls=[];
  const element={dataset:{},replaceChildren(){calls.push('clear')},querySelector(){return null}};
  const doc={head:{appendChild(n){created.push(n);queueMicrotask(()=>n.onload?.())}},body:{appendChild(n){created.push(n);queueMicrotask(()=>n.onload?.())}},createElement(tag){return {tag,dataset:{},remove(){removed.push(this)}}},querySelector(){return null}};
- const map={geoObjects:{add(x){created.push(x)},remove(x){removed.push(x)}},events:{add(n,f){events[n]=f}},behaviors:{enable(n){calls.push('enable:'+n)}},container:{fitToViewport(){calls.push('fit')}},controls:{get(){return{options:{set(){}}}}},setCenter(coords,zoom,opts){calls.push(['center',coords,zoom,opts]);return Promise.resolve()},destroy(){calls.push('destroy')}};
+ const map={geoObjects:{add(x){created.push(x)},remove(x){removed.push(x)}},events:{add(n,f){events[n]=f}},behaviors:{enable(n){calls.push('enable:'+n)}},container:{fitToViewport(){calls.push('fit')}},controls:{get(){return{options:{set(name,value){calls.push(['control-option',name,value])}}}}},setCenter(coords,zoom,opts){calls.push(['center',coords,zoom,opts]);return Promise.resolve()},destroy(){calls.push('destroy')}};
  const window={};
  if(mode==='yandex'||mode==='reject'||mode==='constructor-fails')window.ymaps={ready(f,e){mode==='reject'?e(Error('denied')):f()},Map:function(){if(mode==='constructor-fails')throw Error('map error');return map},Placemark:function(coords,props,opts){this.coords=coords;this.opts=opts;this.events={add:(k,f)=>this[k]=f};this.geometry={getCoordinates:()=>this.coords,setCoordinates:v=>this.coords=v}},templateLayoutFactory:{createClass:html=>html}};
  const layer={clearLayers(){calls.push('leaflet-clear')},addTo(){return this}};
@@ -29,6 +29,7 @@ f.created[0].click({stopPropagation(){}});ck(clicked===1,'pin click');
 f.events.click({get(){return f.map}});ck(closed===1,'background click');
 gps.setLatLng([54.3,22.3]);ck(gps.getLatLng()[0]===54.3,'GPS move');
 p.clearMarkers();ck(f.removed.length===2&&!f.removed.includes(f.created[2]),'filter clears only normal pins');ck(f.element.dataset.poiCount==='0','clear published count');
+ck(f.calls.some(x=>Array.isArray(x)&&x[0]==='control-option'&&x[1]==='size'&&x[2]==='small'),'compact native zoom avoids GPS overlay');
 p.flyTo([54,22],15);p.invalidateSize();ck(f.calls.includes('fit')&&f.calls.includes('enable:scrollZoom'),'resize/scroll policy');ck(f.calls.some(x=>Array.isArray(x)&&x[0]==='center'&&x[2]===15),'fly target');
 for(const mode of ['reject','constructor-fails','load-failure','no-key']){
  f=fixture(mode);p=await f.window.MuseumMapProvider.create({element:f.element,key:mode==='no-key'?'':'fake-key',center:[54,22],zoom:13,onBackgroundClick:()=>{}});
@@ -39,4 +40,4 @@ for(const mode of ['reject','constructor-fails','load-failure','no-key']){
 }
 return assertions;
 });
-(async()=>{const checks=await test(fs.readFileSync('museum-map-provider.js','utf8'));assert.equal(checks,24);console.log('PASS '+checks+' provider checks (Yandex facade + four OSM fallbacks)');})().catch(error=>{console.error(error);process.exit(1)});
+(async()=>{const checks=await test(fs.readFileSync('museum-map-provider.js','utf8'));assert.equal(checks,25);console.log('PASS '+checks+' provider checks (Yandex facade + four OSM fallbacks)');})().catch(error=>{console.error(error);process.exit(1)});
