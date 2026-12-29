@@ -1,4 +1,6 @@
-async (source) => {
+const fs=require('node:fs');
+const assert=require('node:assert/strict');
+const test=(async (source) => {
 const check=(x,msg)=>{if(!x)throw Error(msg)};
 let assertions=0;const ck=(x,msg)=>{check(x,msg);assertions++};
 function fixture(mode){
@@ -36,4 +38,5 @@ for(const mode of ['reject','constructor-fails','load-failure','no-key']){
  p.clearMarkers();p.invalidateSize();p.flyTo([54,22],15);ck(f.calls.includes('leaflet-clear')&&f.calls.includes('leaflet-fit'),mode+' fallback behavior');
 }
 return assertions;
-}
+});
+(async()=>{const checks=await test(fs.readFileSync('museum-map-provider.js','utf8'));assert.equal(checks,24);console.log('PASS '+checks+' provider checks (Yandex facade + four OSM fallbacks)');})().catch(error=>{console.error(error);process.exit(1)});

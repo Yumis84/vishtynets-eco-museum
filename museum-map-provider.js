@@ -61,22 +61,27 @@ function makeYandex(api,{element,center,zoom,onBackgroundClick}){
     const control=map.controls.get('zoomControl');
     if(control)control.options.set('position',{right:14,bottom:40});
     map.events.add('click',event=>{if(event.get('target')===map)onBackgroundClick()});
-    const pins=new Set(),layouts=new Map();
+    const pins=new Map(),layouts=new Map();
+    const publishCounts=()=>{const kinds=[...pins.values()];element.dataset.poiCount=String(kinds.filter(x=>x==='poi').length);element.dataset.guestCount=String(kinds.filter(x=>x==='guest').length)};publishCounts();
     const surface={
       name:'yandex',
-      clearMarkers(){for(const pin of pins)map.geoObjects.remove(pin);pins.clear()},
-      addMarker(coords,{html,size,anchor},onClick,permanent=false){
-        let Layout=layouts.get(html);
-        if(!Layout){Layout=api.templateLayoutFactory.createClass(html);layouts.set(html,Layout)}
+      clearMarkers(){for(const pin of pins.keys())map.geoObjects.remove(pin);pins.clear();publishCounts()},
+      addMarker(coords,{html,size,anchor,kind},onClick,permanent=false){
+        // A custom Yandex HTML layout is anchored through CSS; iconOffset is not
+        // reliable for this layout. Include the rotated pin's visible bounds.
+        const layoutKey=html+'|'+size.join(',')+'|'+anchor.join(',');
+        let Layout=layouts.get(layoutKey);
+        if(!Layout){const markup='<div style="position:absolute;left:'+(-anchor[0])+'px;top:'+(-anchor[1])+'px;width:'+size[0]+'px;height:'+size[1]+'px">'+html+'</div>';Layout=api.templateLayoutFactory.createClass(markup);layouts.set(layoutKey,Layout)}
+        const padding=permanent?3:13;
         const pin=new api.Placemark(coords,{},{
-          iconLayout:Layout,iconOffset:[-anchor[0],-anchor[1]],
-          iconShape:{type:'Rectangle',coordinates:[[-anchor[0],-anchor[1]],[size[0]-anchor[0],size[1]-anchor[1]]]},
+          iconLayout:Layout,
+          iconShape:{type:'Rectangle',coordinates:[[-anchor[0]-padding,-anchor[1]-padding],[size[0]-anchor[0]+padding,size[1]-anchor[1]+padding]]},
           hasBalloon:false,hasHint:false,openBalloonOnClick:false,
           zIndex:permanent?3000:1000
         });
         if(onClick)pin.events.add('click',event=>{event.stopPropagation();onClick()});
         map.geoObjects.add(pin);
-        if(!permanent)pins.add(pin);
+        if(!permanent){pins.set(pin,kind||'poi');publishCounts()}
         return {getLatLng:()=>pin.geometry.getCoordinates(),setLatLng:ll=>pin.geometry.setCoordinates(ll)};
       },
       flyTo(ll,z){quiet(map.setCenter(ll,z,{duration:250}))},
