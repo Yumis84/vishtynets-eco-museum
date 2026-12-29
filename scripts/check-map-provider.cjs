@@ -24,11 +24,11 @@ const spec={html:'<div class="poi-pin"><span>⌂</span></div>',size:[34,34],anch
 let clicked=0;
 p.addMarker([54,22],spec,()=>clicked++);p.addMarker([54.1,22.1],spec,()=>clicked++);
 const gps=p.addMarker([54.2,22.2],{html:'<div class="user-dot"></div>',size:[17,17],anchor:[8.5,8.5]},null,true);
-ck(f.created.length===3,'three markers');
+ck(f.created.length===3,'three markers');ck(f.created[0].opts.iconLayout.includes('left:-17px;top:-33px'),'layout anchors relative to point');ck(f.created[0].opts.iconShape.coordinates[0][0]===-30&&f.created[0].opts.iconShape.coordinates[1][0]===30,'hitbox includes rotated visual');ck(f.element.dataset.poiCount==='2'&&f.element.dataset.guestCount==='0','published marker count excludes GPS');
 f.created[0].click({stopPropagation(){}});ck(clicked===1,'pin click');
 f.events.click({get(){return f.map}});ck(closed===1,'background click');
 gps.setLatLng([54.3,22.3]);ck(gps.getLatLng()[0]===54.3,'GPS move');
-p.clearMarkers();ck(f.removed.length===2&&!f.removed.includes(f.created[2]),'filter clears only normal pins');
+p.clearMarkers();ck(f.removed.length===2&&!f.removed.includes(f.created[2]),'filter clears only normal pins');ck(f.element.dataset.poiCount==='0','clear published count');
 p.flyTo([54,22],15);p.invalidateSize();ck(f.calls.includes('fit')&&f.calls.includes('scrollZoom'),'resize/scroll policy');ck(f.calls.some(x=>Array.isArray(x)&&x[0]==='center'&&x[2]===15),'fly target');
 for(const mode of ['reject','constructor-fails','load-failure','no-key']){
  f=fixture(mode);p=await f.window.MuseumMapProvider.create({element:f.element,key:mode==='no-key'?'':'fake-key',center:[54,22],zoom:13,onBackgroundClick:()=>{}});
@@ -39,4 +39,4 @@ for(const mode of ['reject','constructor-fails','load-failure','no-key']){
 }
 return assertions;
 });
-(async()=>{const checks=await test(fs.readFileSync('museum-map-provider.js','utf8'));assert.equal(checks,20);console.log('PASS '+checks+' provider checks (Yandex facade + four OSM fallbacks)');})().catch(error=>{console.error(error);process.exit(1)});
+(async()=>{const checks=await test(fs.readFileSync('museum-map-provider.js','utf8'));assert.equal(checks,24);console.log('PASS '+checks+' provider checks (Yandex facade + four OSM fallbacks)');})().catch(error=>{console.error(error);process.exit(1)});

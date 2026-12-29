@@ -205,7 +205,7 @@ function renderMapCategories(){
   $$('[data-map-category]').forEach(b=>b.onclick=async()=>{const c=b.dataset.mapCategory;if(c==='Гостевые дома'){state.showGuests=!state.showGuests;renderMapCategories();renderMapMarkers();if(state.showGuests)await loadGuestHouses()}else if(c==='Все'){const wasAll=state.mapCategory==='Все'&&state.showMuseum;state.mapCategory='Все';state.showMuseum=!wasAll}else if(state.mapCategory===c&&state.showMuseum){state.showMuseum=false}else{state.mapCategory=c;state.showMuseum=true}renderMapCategories();renderMapMarkers()});
 }
 function mapPointMatches(p){return Number.isFinite(p.lat)&&Number.isFinite(p.lng)&&(p.articleIds||[]).length&&pointMatchesCategory(p,state.mapCategory)}
-function mapPin(content,guest=false){return {html:`<div class="${guest?'guest-pin':'poi-pin'}"><span>${content}</span></div>`,size:[34,34],anchor:[17,33]}}
+function mapPin(content,guest=false){return {html:`<div class="${guest?'guest-pin':'poi-pin'}"><span>${content}</span></div>`,size:[34,34],anchor:[17,33],kind:guest?'guest':'poi'}}
 function renderMapMarkers(){
   if(!state.showGuests&&$('#mapCard .guest-place-card'))$('#mapCard').innerHTML='';
   if(!state.map)return;state.map.clearMarkers();const q=($('#mapSearch')?.value||'').trim().toLowerCase();

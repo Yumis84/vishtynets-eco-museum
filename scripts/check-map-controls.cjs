@@ -22,7 +22,7 @@ fs.mkdirSync(out,{recursive:true});
   const click=async selector=>{const loc=page.locator(selector);options.hasTouch?await loc.tap():await loc.click()};
   const chip=c=>`#mapCategories [data-map-category="${c}"]`;
   const pressed=async(selector,on)=>assert.equal(await page.locator(selector).getAttribute('aria-pressed'),String(on),selector);
-  const count=async type=>page.locator('#mapCanvas .'+type).count();
+  const count=async type=>page.locator('#mapCanvas').evaluate((map,name)=>map.dataset.mapProvider==='yandex'?Number(map.dataset[name==='poi-pin'?'poiCount':'guestCount']||0):map.querySelectorAll('.'+name).length,type);
   const snapshot=async step=>results.push({name,step,poi:await count('poi-pin'),guests:await count('guest-pin'),chips:await page.locator('#mapCategories button').evaluateAll(bs=>bs.map(b=>({label:b.dataset.mapCategory,pressed:b.getAttribute('aria-pressed'),active:b.classList.contains('is-active')})))});
   await click(options.hasTouch?'#bottomNav [data-nav="map"]':'.desktop-home-nav [data-nav="map"]');
   await page.waitForSelector('script[data-map-v3-safe]',{state:'attached'});
@@ -88,7 +88,7 @@ fs.mkdirSync(out,{recursive:true});
   const point=await page.evaluate(()=>{
    for(const el of document.querySelectorAll('#mapCanvas .poi-pin')){
     const r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
-    if(document.elementFromPoint(x,y)?.closest('.poi-pin')===el)return {x,y};
+    const hit=document.elementFromPoint(x,y);if(hit?.closest('.poi-pin')===el||(document.querySelector('#mapCanvas')?.dataset.mapProvider==='yandex'&&hit?.closest('#mapCanvas')&&String(hit.className).includes('events-pane')))return {x,y};
    }return null;
   });
   assert(point,'a visible museum marker is required');
@@ -99,7 +99,8 @@ fs.mkdirSync(out,{recursive:true});
    for(let y=Math.max(0,r.top)+20;y<Math.min(innerHeight,r.bottom)-20;y+=24)
     for(let x=Math.max(0,r.left)+20;x<Math.min(innerWidth,r.right)-20;x+=24){
      const el=document.elementFromPoint(x,y);
-     if(el&&map.contains(el)&&!el.closest('.poi-pin,.guest-pin,.user-dot,.leaflet-marker-icon,.leaflet-control,.leaflet-popup,[class*="controls-pane"],[class*="copyright"],[class*="map-open"]'))return {x,y};
+     const nearPin=Array.from(map.querySelectorAll('.poi-pin,.guest-pin,.user-dot')).some(pin=>{const box=pin.getBoundingClientRect();return x>=box.left-12&&x<=box.right+12&&y>=box.top-12&&y<=box.bottom+12});
+     if(!nearPin&&el&&map.contains(el)&&!el.closest('.poi-pin,.guest-pin,.user-dot,.leaflet-marker-icon,.leaflet-control,.leaflet-popup,[class*="controls-pane"],[class*="copyright"],[class*="map-open"]'))return {x,y};
     }return null;
   });
   assert(blank,'an unobstructed map background is required');
@@ -123,7 +124,7 @@ fs.mkdirSync(out,{recursive:true});
  await Promise.all([page.waitForRequest('**/guest-house-map/main/guest-houses.js'),guest.tap()]);
  await guest.tap();await guest.tap();assert.equal(requests,1);release();
  await page.waitForFunction(()=>document.querySelector('[data-map-category="Гостевые дома"]').getAttribute('aria-pressed')==='false');
- await page.unroute('**/guest-house-map/main/guest-houses.js');await guest.tap();await page.waitForSelector('.guest-pin');assert.equal(await page.locator('.guest-pin').count(),expectedGuests);
+ await page.unroute('**/guest-house-map/main/guest-houses.js');await guest.tap();await page.waitForSelector('.guest-pin');assert.equal(await page.locator('#mapCanvas').evaluate(m=>m.dataset.mapProvider==='yandex'?Number(m.dataset.guestCount||0):m.querySelectorAll('.guest-pin').length),expectedGuests);
  results.push({name:'failure-retry',requests,result:'PASS'});
  // Device location: exercise browser-granted coordinates and a denied callback.
  const geo=await browser.newContext({...devices['iPhone 13'],geolocation:{latitude:54.411,longitude:22.411,accuracy:25},permissions:['geolocation']});
