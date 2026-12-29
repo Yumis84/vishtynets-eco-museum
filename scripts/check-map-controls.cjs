@@ -28,6 +28,11 @@ fs.mkdirSync(out,{recursive:true});
   await page.waitForSelector('script[data-map-v3-safe]',{state:'attached'});
   await page.waitForFunction(()=>document.querySelector('#mapCategories .map-chip-label'));
   await page.waitForSelector('.poi-pin');
+  // Desktop map uses the viewport, while the existing mobile panel and navigation stay intact.
+  await page.waitForFunction(()=>{const m=document.querySelector('#mapCanvas'),t=document.querySelector('.screen-map .map-top');if(!m||!t)return false;const r=m.getBoundingClientRect(),p=t.getBoundingClientRect();return innerWidth<1024?Math.abs(r.width-innerWidth)<2:Math.abs(r.width-innerWidth)<2&&p.width<=421});
+  const layout=await page.evaluate(()=>{const m=document.querySelector('#mapCanvas').getBoundingClientRect(),p=document.querySelector('.screen-map .map-top').getBoundingClientRect(),c=document.querySelector('#mapCard').getBoundingClientRect(),n=document.querySelector('#bottomNav').getBoundingClientRect();return {w:innerWidth,map:[m.x,m.width],panel:[p.x,p.width],card:[c.x,c.width],nav:[n.x,n.width]}});
+  if(layout.w>=1024){assert.deepEqual(layout.map,[0,layout.w]);assert.deepEqual(layout.panel,[20,420]);assert.deepEqual(layout.card,[20,460]);assert(layout.nav[1]<=744,'desktop nav width remains capped')}
+  else {assert.equal(layout.panel[0],layout.w<=370?8:10,'mobile panel unchanged');assert.equal(layout.card[0],10,'mobile card unchanged')}
   const total=await count('poi-pin'); assert(total>0);
   await snapshot('initial');
   await click('#mapLayersButton');
