@@ -17,13 +17,25 @@ function init(){
  const ask=async message=>{message=String(message||'').trim();if(!message||busy)return;busy=true;submit.disabled=true;addMessage('user',message);const typing=addMessage('assistant','Печатает…',false);try{const answer=await sendToAssistant(message,getSessionId());typing.textContent='';renderMessageText(typing,answer);history.push({role:'assistant',text:answer});saveHistory(history)}catch(error){console.error('Museum AI error',error);const errorText=`Не удалось получить ответ. ${error?.message||'Ошибка соединения.'}`;typing.textContent=errorText;history.push({role:'assistant',text:errorText});saveHistory(history)}finally{busy=false;submit.disabled=false;scrollToBottom()}};
  const promptList=['Что посмотреть рядом с музеем?','Расскажите о Роминтской пуще','Какие есть интересные маршруты?','Что есть в музейных статьях?'];prompts.innerHTML=promptList.map(p=>`<button type="button">${p}</button>`).join('');prompts.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>ask(b.textContent)));form.addEventListener('submit',e=>{e.preventDefault();const message=input.value;input.value='';input.blur();ask(message)});
  header.querySelector('.ai-close').addEventListener('click',()=>{input.blur();screen.classList.remove('is-active');const home=document.querySelector('.bottom-nav [data-nav="home"], [data-nav="home"]');if(home)home.click();else{document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('is-active',s.dataset.screen==='home'));window.scrollTo(0,0)}});
- if(window.visualViewport){
-  const vv=window.visualViewport;let frame=0;
-  const sync=()=>{if(!screen.classList.contains('is-active'))return;screen.style.setProperty('--ai-vh',`${vv.height}px`);screen.style.setProperty('--ai-vtop',`${vv.offsetTop}px`)};
+ {
+  const vv=window.visualViewport,vk=navigator.virtualKeyboard,touch=matchMedia('(pointer:coarse)');let frame=0,managed=false,previousOverlay=false,suspended=false;
+  const restore=()=>{if(!managed)return;try{vk.overlaysContent=previousOverlay}catch(_){}managed=false};
+  const sync=()=>{
+   if(suspended||!screen.classList.contains('is-active')){restore();return}
+   if(vk&&touch.matches&&!managed){try{previousOverlay=vk.overlaysContent;vk.overlaysContent=true;managed=vk.overlaysContent===true}catch(_){}}
+   else if(!touch.matches)restore();
+   const top=Number.isFinite(vv?.offsetTop)?vv.offsetTop:0, fallback=Number.isFinite(vv?.height)?vv.height:window.innerHeight;
+   let bottom=top+fallback;
+   const rect=managed?vk.boundingRect:null;
+   if(rect&&rect.height>0&&Number.isFinite(rect.y)&&rect.y>top&&rect.y<=Math.max(window.innerHeight,document.documentElement.clientHeight,bottom)+1)bottom=rect.y;
+   screen.style.setProperty('--ai-vh',`${Math.max(0,bottom-top)}px`);screen.style.setProperty('--ai-vtop',`${top}px`)
+  };
   const schedule=()=>{sync();if(frame)cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{frame=0;sync()})};
-  vv.addEventListener('resize',schedule);vv.addEventListener('scroll',schedule);window.addEventListener('resize',schedule);
+  vv?.addEventListener('resize',schedule);vv?.addEventListener('scroll',schedule);vk?.addEventListener('geometrychange',schedule);window.addEventListener('resize',schedule);touch.addEventListener('change',schedule);
   input.addEventListener('focus',schedule);input.addEventListener('blur',schedule);
   new MutationObserver(schedule).observe(screen,{attributes:true,attributeFilter:['class']});
+  window.addEventListener('pagehide',()=>{suspended=true;if(frame)cancelAnimationFrame(frame);frame=0;restore()});
+  window.addEventListener('pageshow',()=>{suspended=false;schedule()});
   schedule()
  }
 }
