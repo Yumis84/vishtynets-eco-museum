@@ -122,3 +122,10 @@
   .screen-map .map-chips{flex-wrap:wrap;overflow:visible;scroll-snap-type:none;margin:9px 0 0;padding:0}
   .screen-map .map-card-wrap{left:20px;right:auto;width:460px;max-width:calc(100% - 40px)}
 }
+
+/* Full-viewport Yandex canvas, with floating UI and an unobstructed native legal strip. */
+.screen-map.is-active:has(#mapCanvas[data-map-provider="yandex"]){inset:0;width:100%;height:100dvh;transform:none;z-index:0}
+#museumApp:has(.screen-map.is-active #mapCanvas[data-map-provider="yandex"]) #bottomNav{bottom:calc(var(--safe-bottom) + 24px)}
+.screen-map #mapCanvas[data-map-provider="yandex"] ~ .locate-button{bottom:268px}
+.screen-map #mapCanvas[data-map-provider="yandex"] ~ .map-location-status{bottom:328px}
+.screen-map #mapCanvas[data-map-provider="yandex"] ~ .map-card-wrap{bottom:calc(var(--nav-h) + var(--safe-bottom) + 42px)}

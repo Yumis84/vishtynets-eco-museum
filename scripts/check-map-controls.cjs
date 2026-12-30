@@ -33,6 +33,11 @@ fs.mkdirSync(out,{recursive:true});
   const layout=await page.evaluate(()=>{const m=document.querySelector('#mapCanvas').getBoundingClientRect(),p=document.querySelector('.screen-map .map-top').getBoundingClientRect(),c=document.querySelector('#mapCard').getBoundingClientRect(),n=document.querySelector('#bottomNav').getBoundingClientRect();return {w:innerWidth,map:[m.x,m.width],panel:[p.x,p.width],card:[c.x,c.width],nav:[n.x,n.width]}});
   if(layout.w>=1024){assert.deepEqual(layout.map,[0,layout.w]);assert.deepEqual(layout.panel,[20,420]);assert.deepEqual(layout.card,[20,460]);assert(layout.nav[1]<=744,'desktop nav width remains capped')}
   else {assert.equal(layout.panel[0],layout.w<=370?8:10,'mobile panel unchanged');assert.equal(layout.card[0],10,'mobile card unchanged')}
+  // Geometry regression for Yandex-only full map, including the offline Leaflet CI run.
+  const fullmap=await page.evaluate(()=>{const m=document.querySelector('#mapCanvas'),provider=m.dataset.mapProvider,n=document.querySelector('#bottomNav'),g=document.querySelector('#locateButton'),c=document.querySelector('#mapCard');const before=[m.getBoundingClientRect().height,n.getBoundingClientRect().bottom];m.dataset.mapProvider='yandex';const r=m.getBoundingClientRect(),nav=n.getBoundingClientRect(),loc=g.getBoundingClientRect(),card=c.getBoundingClientRect();const result={width:r.width,height:r.height,viewport:[innerWidth,innerHeight],navBottom:nav.bottom,gpsBottom:loc.bottom,cardBottom:card.bottom,navTop:nav.top,before};m.dataset.mapProvider=provider;return result});
+  assert.deepEqual([fullmap.width,fullmap.height],fullmap.viewport,'Yandex canvas fills entire viewport');
+  assert(fullmap.viewport[1]-fullmap.navBottom>=24,'native Yandex legal strip is outside floating navigation');
+  assert(fullmap.gpsBottom<fullmap.navTop&&fullmap.cardBottom<fullmap.navTop,'GPS/card stay above navigation');
   const total=await count('poi-pin'); assert(total>0);
   await snapshot('initial');
   await click('#mapLayersButton');
