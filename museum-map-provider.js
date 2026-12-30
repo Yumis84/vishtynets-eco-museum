@@ -59,7 +59,7 @@ function makeYandex(api,{element,center,zoom,onBackgroundClick}){
     // The visitor may still drag, pinch, double-click and use the zoom buttons.
     map.behaviors.enable('scrollZoom');
     const control=map.controls.get('zoomControl');
-    if(control){control.options.set('position',{right:14,bottom:40});control.options.set('size','small')}
+    if(control){control.options.set('position',{right:14,bottom:124});control.options.set('size','small')}
     map.events.add('click',event=>{if(event.get('target')===map)onBackgroundClick()});
     const pins=new Map(),layouts=new Map();
     const publishCounts=()=>{const kinds=[...pins.values()];element.dataset.poiCount=String(kinds.filter(x=>x==='poi').length);element.dataset.guestCount=String(kinds.filter(x=>x==='guest').length)};publishCounts();
