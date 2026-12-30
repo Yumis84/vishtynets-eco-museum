@@ -17,7 +17,15 @@ function init(){
  const ask=async message=>{message=String(message||'').trim();if(!message||busy)return;busy=true;submit.disabled=true;addMessage('user',message);const typing=addMessage('assistant','Печатает…',false);try{const answer=await sendToAssistant(message,getSessionId());typing.textContent='';renderMessageText(typing,answer);history.push({role:'assistant',text:answer});saveHistory(history)}catch(error){console.error('Museum AI error',error);const errorText=`Не удалось получить ответ. ${error?.message||'Ошибка соединения.'}`;typing.textContent=errorText;history.push({role:'assistant',text:errorText});saveHistory(history)}finally{busy=false;submit.disabled=false;scrollToBottom()}};
  const promptList=['Что посмотреть рядом с музеем?','Расскажите о Роминтской пуще','Какие есть интересные маршруты?','Что есть в музейных статьях?'];prompts.innerHTML=promptList.map(p=>`<button type="button">${p}</button>`).join('');prompts.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>ask(b.textContent)));form.addEventListener('submit',e=>{e.preventDefault();const message=input.value;input.value='';input.blur();ask(message)});
  header.querySelector('.ai-close').addEventListener('click',()=>{input.blur();screen.classList.remove('is-active');const home=document.querySelector('.bottom-nav [data-nav="home"], [data-nav="home"]');if(home)home.click();else{document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('is-active',s.dataset.screen==='home'));window.scrollTo(0,0)}});
- if(window.visualViewport){const vv=window.visualViewport;const sync=()=>{if(screen.classList.contains('is-active'))screen.style.setProperty('--ai-vh',`${vv.height}px`)};vv.addEventListener('resize',sync);sync()}
+ if(window.visualViewport){
+  const vv=window.visualViewport;let frame=0;
+  const sync=()=>{if(!screen.classList.contains('is-active'))return;screen.style.setProperty('--ai-vh',`${vv.height}px`);screen.style.setProperty('--ai-vtop',`${vv.offsetTop}px`)};
+  const schedule=()=>{sync();if(frame)cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{frame=0;sync()})};
+  vv.addEventListener('resize',schedule);vv.addEventListener('scroll',schedule);window.addEventListener('resize',schedule);
+  input.addEventListener('focus',schedule);input.addEventListener('blur',schedule);
+  new MutationObserver(schedule).observe(screen,{attributes:true,attributeFilter:['class']});
+  schedule()
+ }
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
