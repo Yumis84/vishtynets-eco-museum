@@ -18,6 +18,9 @@ fs.mkdirSync(out,{recursive:true});
   const scripts={},captures=[];
   page.on('response',r=>{if(/\/(app|map-v3|icons-v3-runtime|museum-map-provider)\.js\?/.test(r.url()))captures.push((async()=>{scripts[new URL(r.url()).pathname.split('/').pop()]=require('node:crypto').createHash('sha256').update(await r.body()).digest('hex')})())});
   await page.goto(base,{waitUntil:'load'});
+  const museum=await page.evaluate(()=>window.MUSEUM_POINTS.find(p=>p.id==='poi_museum'));assert.deepEqual([museum.lat,museum.lng],[54.395122,22.373926],'museum pin matches verified Shkolnaya 5A building');assert.equal(museum.coordinateStatus,'verified_external');
+  // Capture route target in a temporary page-local stub; no external navigation.
+  const route=await page.evaluate(()=>{let url=null;const open=window.open;window.open=(value)=>{url=value};try{document.querySelector('#routeMuseum').click()}finally{window.open=open}return url});assert.equal(route,'https://yandex.ru/maps/?rtext=~54.395122,22.373926&rtt=auto','home route uses the verified museum pin');
   const serviceWorkers=await page.evaluate(async()=>navigator.serviceWorker?(await navigator.serviceWorker.getRegistrations()).length:0);assert.equal(serviceWorkers,0);
   const click=async selector=>{const loc=page.locator(selector);options.hasTouch?await loc.tap():await loc.click()};
   const chip=c=>`#mapCategories [data-map-category="${c}"]`;

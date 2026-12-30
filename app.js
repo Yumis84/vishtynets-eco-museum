@@ -41,7 +41,7 @@ function haversine(lat1,lng1,lat2,lng2){
   const a=Math.sin(dLat/2)**2+Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLon/2)**2;
   return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
 }
-function distanceText(p){const d=haversine(54.394535,22.374779,p.lat,p.lng);return d==null?'Координаты уточняются':`${d.toFixed(1).replace('.',',')} км от музея`}
+function distanceText(p){const museum=pointById('poi_museum');const d=haversine(museum?.lat,museum?.lng,p.lat,p.lng);return d==null?'Координаты уточняются':`${d.toFixed(1).replace('.',',')} км от музея`}
 
 function showScreen(name,{remember=true}={}){
   if(remember&&state.screen!=='menu')state.previous=state.screen;
@@ -255,7 +255,7 @@ function bind(){
   $('#mapSearch').addEventListener('input',renderMapMarkers);
   $('#articleFavoritesToggle').onclick=()=>{state.articleFavoritesOnly=!state.articleFavoritesOnly;renderArticles()};
   $('#favoritesToggle').onclick=()=>{const only=$('#favoritesToggle').classList.toggle('is-active');$('#favoritesToggle').textContent=only?'♥ Избранное':'♡ Избранное';if(only){const q=$('#exploreSearch').value;$('#exploreSearch').value='';const rows=points.filter(p=>isFav(p.id));$('#exploreList').innerHTML=rows.map(p=>`<article class="place-row" data-open-place="${esc(p.id)}"><div class="place-row-media"><img src="${esc(imageForPoint(p))}" alt=""></div><div class="place-row-copy"><span class="place-type">${esc(primaryCategory(p))}</span><h3>${esc(p.name)}</h3><p>${esc(p.shortDescription||'')}</p></div></article>`).join('')||'<div class="surface-card" style="padding:18px;color:#6f756e">Избранных мест пока нет.</div>';$$('[data-open-place]').forEach(r=>r.onclick=()=>openPlace(r.dataset.openPlace));$('#favoritesToggle').dataset.oldQuery=q}else renderExplore()};
-  $('#routeMuseum').onclick=()=>window.open('https://yandex.ru/maps/?rtext=~54.394535,22.374779&rtt=auto','_blank','noopener');
+  $('#routeMuseum').onclick=()=>{const museum=pointById('poi_museum');if(Number.isFinite(museum?.lat)&&Number.isFinite(museum?.lng))window.open(`https://yandex.ru/maps/?rtext=~${museum.lat},${museum.lng}&rtt=auto`,'_blank','noopener')};
   const locateButton=$('#locateButton'), locationStatus=$('#mapLocationStatus');
   let locationStatusTimer;
   function showLocationStatus(message, duration=0){

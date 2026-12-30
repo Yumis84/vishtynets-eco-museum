@@ -14,10 +14,10 @@ window.MUSEUM_INFO={
 window.MUSEUM_POINTS=[
   {
     id:'poi_museum',slug:'vishtynets-eco-museum',name:'Виштынецкий экомузей',category:'Музей',categories:['Музей','Культура','История'],
-    lat:54.394535,lng:22.374779,address:'пос. Краснолесье, ул. Школьная, 5А',
+    lat:54.395122,lng:22.373926,address:'пос. Краснолесье, ул. Школьная, 5А',
     shortDescription:'Музейно-информационный центр Роминтской пущи и Виштынецкой возвышенности.',
     articleIds:['about-museum','kamennye-istorii','museum-mail'],photos:['https://raw.githubusercontent.com/falke0039/wystynez/main/sc-pic/i1665.jpg'],photoCredits:[],
-    sourceUrls:['https://visit-kaliningrad.ru/entertainment/culture/museums/wystynez-eco-museum/'],coordinateStatus:'pending_final_verification',status:'active'
+    sourceUrls:['https://visit-kaliningrad.ru/entertainment/culture/museums/wystynez-eco-museum/','https://yandex.com/maps/10857/kaliningrad-oblast/house/shkolnaya_ulitsa_5a/ZksYdQBjQEcBQFtufX94dH1hZg==/'],coordinateStatus:'verified_external',status:'active'
   },
   {
     id:'poi_tokarevka_bridge',slug:'tokarevka-railway-bridge',name:'Железнодорожный мост в Токаревке',category:'Мосты',categories:['Мосты','История','Архитектура'],
